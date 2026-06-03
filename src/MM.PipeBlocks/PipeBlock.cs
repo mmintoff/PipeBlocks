@@ -60,6 +60,13 @@ public partial class PipeBlock<V> : IPipeBlock<V>
     /// <param name="value">The parameter to execute the pipeline with.</param>
     /// <param name="configureContext">An optional action to configure the execution context before execution begins.</param>
     /// <returns>The updated parameter after pipeline execution.</returns>
+    /// <remarks>
+    /// Asynchronous blocks are supported on this path and are driven to completion before the call returns.
+    /// Such blocks execute under a single-threaded pumping context rather than on a thread-pool thread, so any
+    /// block sensitive to the ambient <see cref="System.Threading.SynchronizationContext"/> will observe that
+    /// context here. Prefer <see cref="ExecuteAsync(Parameter{V}, Action{Context})"/> when the pipeline contains
+    /// asynchronous blocks and the caller benefits from releasing the thread during I/O.
+    /// </remarks>
     public Parameter<V> Execute(Parameter<V> value, Action<Context>? configureContext)
     {
         s_logApplyingContextConfig(_logger, _options.PipeName, null);
@@ -73,6 +80,13 @@ public partial class PipeBlock<V> : IPipeBlock<V>
     /// </summary>
     /// <param name="value">The execution context.</param>
     /// <returns>The updated context after pipeline execution.</returns>
+    /// <remarks>
+    /// Asynchronous blocks are supported on this path and are driven to completion before the call returns.
+    /// Such blocks execute under a single-threaded pumping context rather than on a thread-pool thread, so any
+    /// block sensitive to the ambient <see cref="System.Threading.SynchronizationContext"/> will observe that
+    /// context here. Prefer <see cref="ExecuteAsync(Parameter{V})"/> when the pipeline contains asynchronous
+    /// blocks and the caller benefits from releasing the thread during I/O.
+    /// </remarks>
     public Parameter<V> Execute(Parameter<V> value)
     {
         s_sync_logExecutingPipe(_logger, _options.PipeName, value.Context.CorrelationId, null);
