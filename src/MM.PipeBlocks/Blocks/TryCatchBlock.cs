@@ -62,9 +62,14 @@ public class TryCatchBlock<V>(
             if (block != null)
             {
                 value.Context.IsFlipped = shouldFlip;
-                var result = BlockExecutor.ExecuteSync(block, value, false);
-                value.Context.IsFlipped = !shouldFlip;
-                return result;
+                try
+                {
+                    return BlockExecutor.ExecuteSync(block, value, false);
+                }
+                finally
+                {
+                    value.Context.IsFlipped = !shouldFlip;
+                }
             }
             return value;
         }
@@ -113,9 +118,14 @@ public class TryCatchBlock<V>(
             if (block != null)
             {
                 value.Context.IsFlipped = shouldFlip;
-                var result = await BlockExecutor.ExecuteAsync(block, value, false);
-                value.Context.IsFlipped = !shouldFlip;
-                return result;
+                try
+                {
+                    return await BlockExecutor.ExecuteAsync(block, value, false);
+                }
+                finally
+                {
+                    value.Context.IsFlipped = !shouldFlip;
+                }
             }
             return value;
         }
